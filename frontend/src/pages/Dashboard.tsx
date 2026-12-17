@@ -88,15 +88,35 @@ function Dashboard() {
 
   function toggleTagCard(contentId: string) {
     setExpandedTagCards(current => {
-      const next = new Set(current);
-      if (next.has(contentId)) {
-        next.delete(contentId);
-      } else {
-        next.add(contentId);
+      if (current.has(contentId)) {
+        return new Set();
       }
-      return next;
+      return new Set([contentId]);
     });
   }
+
+  useEffect(() => {
+    function closeExpandedTags(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Element && target.closest("[data-tag-popover]")) {
+        return;
+      }
+      setExpandedTagCards(new Set());
+    }
+
+    function closeWithEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setExpandedTagCards(new Set());
+      }
+    }
+
+    document.addEventListener("pointerdown", closeExpandedTags);
+    document.addEventListener("keydown", closeWithEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeExpandedTags);
+      document.removeEventListener("keydown", closeWithEscape);
+    };
+  }, []);
 
   function handleLogout() {
     localStorage.removeItem("token");
@@ -630,7 +650,7 @@ function Dashboard() {
                       <p className="mt-3 text-sm text-slate-600">No link attached</p>
                     )}
 
-                    <div className="relative mt-5">
+                    <div className="relative mt-5" data-tag-popover>
                       {item.tags.length > 0 ? (
                         <>
                           <div className="flex h-[60px] flex-wrap content-start gap-2 overflow-hidden pr-1">
@@ -670,7 +690,23 @@ function Dashboard() {
 
                           {expandedTagCards.has(item._id) && (
                             <div className="dashboard-tag-dropdown absolute left-0 right-0 top-[68px] z-20 max-h-32 overflow-y-auto rounded-xl border border-violet-300/20 bg-[#111729] p-3 shadow-2xl shadow-black/40">
-                              <div className="flex flex-wrap gap-2">
+                              <div className="mb-2 flex items-center justify-between">
+                                <span className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                                  {item.tags.length} tags
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedTagCards(new Set())}
+                                  aria-label={`Close all tags for ${item.title}`}
+                                  className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white"
+                                >
+                                  <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                                    <path d="m18 6-12 12M6 6l12 12" />
+                                  </svg>
+                                </button>
+                              </div>
+                              <div className="max-h-20 overflow-y-auto pr-1">
+                                <div className="flex flex-wrap gap-2">
                                 {item.tags.map((tag) => (
                                   <span
                                     key={tag._id}
@@ -679,6 +715,7 @@ function Dashboard() {
                                     <span className="truncate">#{tag.title}</span>
                                   </span>
                                 ))}
+                                </div>
                               </div>
                             </div>
                           )}
