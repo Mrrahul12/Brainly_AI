@@ -71,6 +71,14 @@
   border: 0;
 }
 
+#root:has(.auth-shell) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  text-align: left;
+  border: 0;
+}
+
 .dashboard-shell[data-theme="light"] {
   background: #f3f5fb;
   color: #0f172a;
@@ -166,6 +174,12 @@
 
 .dashboard-shell[data-theme="light"] .text-blue-200 {
   color: #1d4ed8;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-tag-dropdown {
+  background: #ffffff;
+  border-color: #ddd6fe;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14);
 }
 
 body {

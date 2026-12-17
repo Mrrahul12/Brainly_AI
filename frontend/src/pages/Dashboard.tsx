@@ -84,6 +84,19 @@ function Dashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTagId, setSelectedTagId] = useState("all");
   const [sortOrder, setSortOrder] = useState<"default" | "title-asc" | "title-desc">("default");
+  const [expandedTagCards, setExpandedTagCards] = useState<Set<string>>(new Set());
+
+  function toggleTagCard(contentId: string) {
+    setExpandedTagCards(current => {
+      const next = new Set(current);
+      if (next.has(contentId)) {
+        next.delete(contentId);
+      } else {
+        next.add(contentId);
+      }
+      return next;
+    });
+  }
 
   function handleLogout() {
     localStorage.removeItem("token");
@@ -579,7 +592,7 @@ function Dashboard() {
                 {filteredContent.map((item) => (
                   <article
                     key={item._id}
-                    className="dashboard-content-card group flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#0d1222] p-5 transition duration-200 hover:-translate-y-1 hover:border-violet-300/25 hover:shadow-xl hover:shadow-violet-950/10"
+                    className="dashboard-content-card group flex h-[360px] min-w-0 flex-col rounded-2xl border border-white/10 bg-[#0d1222] p-5 transition duration-200 hover:-translate-y-1 hover:border-violet-300/25 hover:shadow-xl hover:shadow-violet-950/10"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-2 rounded-full border border-blue-300/10 bg-blue-400/[0.06] px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-blue-200">
@@ -617,20 +630,67 @@ function Dashboard() {
                       <p className="mt-3 text-sm text-slate-600">No link attached</p>
                     )}
 
-                    <div className="mt-5 flex min-h-7 flex-wrap gap-2">
-                      {item.tags.length > 0 ? item.tags.map((tag) => (
-                        <span
-                          key={tag._id}
-                          className="rounded-full border border-violet-300/10 bg-violet-400/[0.07] px-2.5 py-1 text-xs text-violet-200"
-                        >
-                          #{tag.title}
-                        </span>
-                      )) : (
-                        <span className="text-xs text-slate-600">No tags</span>
+                    <div className="relative mt-5">
+                      {item.tags.length > 0 ? (
+                        <>
+                          <div className="flex h-[60px] flex-wrap content-start gap-2 overflow-hidden pr-1">
+                            {item.tags.map((tag) => (
+                              <span
+                                key={tag._id}
+                                className="inline-flex max-w-full rounded-full border border-violet-300/10 bg-violet-400/[0.07] px-2.5 py-1 text-xs text-violet-200"
+                              >
+                                <span className="truncate">#{tag.title}</span>
+                              </span>
+                            ))}
+                          </div>
+
+                          {item.tags.length > 5 && (
+                            <button
+                              type="button"
+                              onClick={() => toggleTagCard(item._id)}
+                              aria-expanded={expandedTagCards.has(item._id)}
+                              aria-label={`${expandedTagCards.has(item._id) ? "Collapse" : "Expand"} tags for ${item.title}`}
+                              className="mt-1 flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium text-violet-300 transition hover:bg-violet-400/10"
+                            >
+                              {expandedTagCards.has(item._id) ? "Show fewer" : `+${item.tags.length - 5} more`}
+                              <svg
+                                aria-hidden="true"
+                                className={`h-3.5 w-3.5 transition-transform ${expandedTagCards.has(item._id) ? "rotate-180" : ""}`}
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="m6 15 6-6 6 6" />
+                              </svg>
+                            </button>
+                          )}
+
+                          {expandedTagCards.has(item._id) && (
+                            <div className="dashboard-tag-dropdown absolute left-0 right-0 top-[68px] z-20 max-h-32 overflow-y-auto rounded-xl border border-violet-300/20 bg-[#111729] p-3 shadow-2xl shadow-black/40">
+                              <div className="flex flex-wrap gap-2">
+                                {item.tags.map((tag) => (
+                                  <span
+                                    key={tag._id}
+                                    className="inline-flex max-w-full rounded-full border border-violet-300/10 bg-violet-400/[0.09] px-2.5 py-1 text-xs text-violet-100"
+                                  >
+                                    <span className="truncate">#{tag.title}</span>
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="flex h-[60px] items-start">
+                          <span className="text-xs text-slate-600">No tags</span>
+                        </div>
                       )}
                     </div>
 
-                    <div className="mt-5 flex justify-end border-t border-white/5 pt-4">
+                    <div className="mt-auto flex justify-end border-t border-white/5 pt-4">
                       <button
                         type="button"
                         onClick={() => handleDelete(item._id)}
