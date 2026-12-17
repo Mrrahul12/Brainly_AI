@@ -26,6 +26,31 @@ const signupSchema = z.object({
         
 });
 
+async function resolveTagIds(tags: unknown) {
+    if (tags === undefined) {
+        return { tagIds: [] };
+    }
+
+    if (!Array.isArray(tags) || !tags.every((tag): tag is string => typeof tag === "string")) {
+        return null;
+    }
+
+    const titles = [...new Set(tags.map(tag => tag.trim()).filter(tag => tag.length > 0))];
+    const tagIds = await Promise.all(
+        titles.map(async title => {
+            const existingTag = await tagModel.findOne({ title });
+            if (existingTag) {
+                return existingTag._id;
+            }
+
+            const newTag = await tagModel.create({ title });
+            return newTag._id;
+        })
+    );
+
+    return { tagIds };
+}
+
 
 app.post("/api/v1/signup", async (req, res) =>{
     const result = signupSchema.safeParse(req.body);
@@ -104,29 +129,17 @@ app.post("/api/v1/content",userMiddleware,  async(req, res) =>{
     }
     const link = req.body.link;
     const title = req.body.title;
-    const tags = req.body.tags;
-    const tagIds = await Promise.all(
-        tags.map(async (tag: string) => {
-            const existingTag = await tagModel.findOne({
-                title: tag
-            });
-
-            if (existingTag) {
-                return existingTag._id;
-            }
-
-            const newTag = await tagModel.create({
-                title: tag
-            });
-
-            return newTag._id;
-        })
-    );
+    const resolvedTags = await resolveTagIds(req.body.tags);
+    if (resolvedTags === null) {
+        return res.status(400).json({
+            message: "Tags must be an array of strings"
+        });
+    }
     await contentModel.create({
         title,
         link,
         userId : req.userId,
-        tags : tagIds
+        tags : resolvedTags.tagIds
     })
 
     return res.json({
@@ -252,31 +265,17 @@ app.put("/api/v1/brain/update", userMiddleware, async(req, res) =>{
         });
     }
     const userId = new mongoose.Types.ObjectId(req.userId);
-    const tags = req.body.tags;
-
-    const tagIds = await Promise.all(
-        tags.map(async (tag: string) => {
-
-            const existingTag = await tagModel.findOne({
-                title: tag
-            });
-
-            if (existingTag) {
-                return existingTag._id;
-            }
-
-            const newTag = await tagModel.create({
-                title: tag
-            });
-
-            return newTag._id;
-        })
-    );
+    const resolvedTags = await resolveTagIds(req.body.tags);
+    if (resolvedTags === null) {
+        return res.status(400).json({
+            message: "Tags must be an array of strings"
+        });
+    }
     const updatedcontent = await contentModel.findOneAndUpdate(
         {_id : contentId, userId :userId},
         {   title : req.body.title,
             link : req.body.link,
-            tags : tagIds
+            tags : resolvedTags.tagIds
         },
         { returnDocument: "after"}
     )

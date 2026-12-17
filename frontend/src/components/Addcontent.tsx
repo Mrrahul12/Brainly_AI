@@ -21,7 +21,7 @@ function AddContent({ onContentAdded }: AddContentProps) {
         {
             title: title,
             link: link,
-            tags: tags.split(",").map(tag => tag.trim())
+            tags: tags.split(",").map(tag => tag.trim()).filter(tag => tag.length > 0)
         },
         {
             headers: {
