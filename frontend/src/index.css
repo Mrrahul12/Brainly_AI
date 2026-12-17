@@ -63,6 +63,111 @@
   box-sizing: border-box;
 }
 
+#root:has(.dashboard-shell) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  text-align: left;
+  border: 0;
+}
+
+.dashboard-shell[data-theme="light"] {
+  background: #f3f5fb;
+  color: #0f172a;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-sidebar {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-topbar {
+  border-color: #e2e8f0;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-profile,
+.dashboard-shell[data-theme="light"] .dashboard-panel,
+.dashboard-shell[data-theme="light"] .dashboard-content-card,
+.dashboard-shell[data-theme="light"] .dashboard-dialog {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 58%, #eff6ff 100%);
+  border-color: #ddd6fe;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-stat-card {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: #e2e8f0;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-share-panel {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-control {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-control::placeholder {
+  color: #94a3b8;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-nav-item {
+  color: #475569;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-nav-item:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.dashboard-shell[data-theme="light"] .dashboard-nav-active {
+  background: #ede9fe;
+  border-color: #ddd6fe;
+  color: #6d28d9;
+}
+
+.dashboard-shell[data-theme="light"] .text-white:not([class*="bg-gradient-to-"]) {
+  color: #0f172a;
+}
+
+.dashboard-shell[data-theme="light"] .text-slate-100 {
+  color: #0f172a;
+}
+
+.dashboard-shell[data-theme="light"] .text-slate-200 {
+  color: #1e293b;
+}
+
+.dashboard-shell[data-theme="light"] .text-slate-300 {
+  color: #334155;
+}
+
+.dashboard-shell[data-theme="light"] .text-slate-400 {
+  color: #475569;
+}
+
+.dashboard-shell[data-theme="light"] .text-slate-500,
+.dashboard-shell[data-theme="light"] .text-slate-600 {
+  color: #64748b;
+}
+
+.dashboard-shell[data-theme="light"] .text-violet-100,
+.dashboard-shell[data-theme="light"] .text-violet-200,
+.dashboard-shell[data-theme="light"] .text-violet-300 {
+  color: #6d28d9;
+}
+
+.dashboard-shell[data-theme="light"] .text-blue-200 {
+  color: #1d4ed8;
+}
+
 body {
   margin: 0;
 }

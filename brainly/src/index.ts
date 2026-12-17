@@ -190,15 +190,15 @@ app.post("/api/v1/brain/share", userMiddleware, async(req, res) =>{
         })
     }
     const userId = new mongoose.Types.ObjectId(req.userId);
-    await userModel.findOneAndUpdate({
-        _id : userId,
-        shareEnable: true
-
-    });
     const existingUser =  await userModel.findOne({
-        _id : req.userId
+        _id : userId
     })
-    if(existingUser?.shareEnable === true){
+    if(!existingUser){
+        return res.status(404).json({
+            message: "User not found"
+        });
+    }
+    if(existingUser.shareEnable === true && existingUser.shareLink){
         // shring is enabled already
         return  res.json({
             shareLink : existingUser.shareLink
@@ -213,7 +213,10 @@ app.post("/api/v1/brain/share", userMiddleware, async(req, res) =>{
             shareLink :  shareLink
         }
     )
- 
+
+    return res.json({
+        shareLink
+    });
 });
 
 app.get("/api/v1/brain/:ShareLink", async (req, res) =>{
